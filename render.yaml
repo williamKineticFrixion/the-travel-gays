@@ -1,0 +1,25 @@
+# Render Blueprint — deploys the FastAPI backend.
+# In Render: New > Blueprint > connect this repo. It reads this file.
+# DATABASE_URL and CORS_ORIGINS are marked sync:false — set them in the
+# dashboard (DATABASE_URL = your Neon pooled string; CORS_ORIGINS = your
+# Cloudflare domain). ADMIN_API_KEY is generated for you.
+
+services:
+  - type: web
+    name: travelgays-api
+    runtime: python
+    rootDir: backend
+    plan: starter            # $7/mo, always-on. Use "free" only for testing.
+    region: ohio             # pick the SAME region as your Neon project
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ADMIN_API_KEY
+        generateValue: true
